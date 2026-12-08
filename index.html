@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Network Subnetting & Port Security Analyzer — حاسبة الشبكات وأمن المنافذ</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --surface: #111827;
+    --card: #1e293b;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --cyan: #06b6d4;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --red: #ef4444;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.6; }
+  header {
+    background: linear-gradient(135deg, #0f172a, #0e7490);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  header h1 { margin: 0; font-size: 18.5px; color: #fff; }
+  header p { margin: 4px 0 0; font-size: 12.5px; color: #e0f2fe; }
+  .pill {
+    background: rgba(6, 182, 212, 0.2);
+    border: 1px solid var(--cyan);
+    color: #cffafe;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .container { max-width: 1050px; margin: 18px auto; padding: 0 14px 36px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .tab-btn {
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 10px 15px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 13.5px;
+    cursor: pointer;
+  }
+  .tab-btn.active { background: var(--cyan); color: #082f49; border-color: var(--cyan); }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  .card h2 { margin: 0 0 12px; font-size: 16.5px; color: #67e8f9; }
+  .hidden { display: none; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: #e2e8f0; }
+  input, select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: #fff;
+    font-size: 14px;
+  }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .btn {
+    border: none;
+    border-radius: 9px;
+    padding: 10px 16px;
+    font-weight: 700;
+    font-size: 13.5px;
+    cursor: pointer;
+  }
+  .btn-cyan { background: var(--cyan); color: #082f49; }
+  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 14px; }
+  .stat-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 12px;
+  }
+  .stat-box .lbl { font-size: 12px; color: var(--muted); }
+  .stat-box .val { font-size: 15.5px; font-weight: 800; color: #fff; margin-top: 4px; font-family: monospace; direction: ltr; text-align: left; }
+  .binary-box {
+    background: #0f172a;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    margin-top: 12px;
+    font-family: monospace;
+    font-size: 13px;
+    direction: ltr;
+    text-align: left;
+    overflow-x: auto;
+  }
+  .err { color: #fca5a5; font-weight: 700; margin-top: 8px; display: none; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13.5px; }
+  th, td { border: 1px solid var(--border); padding: 9px 10px; text-align: right; }
+  th { background: var(--surface); color: #67e8f9; }
+  .badge { padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; display: inline-block; }
+  .risk-high { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid var(--red); }
+  .risk-med { background: rgba(245, 158, 11, 0.2); color: #fde68a; border: 1px solid var(--amber); }
+  .risk-low { background: rgba(16, 185, 129, 0.2); color: #a7f3d0; border: 1px solid var(--green); }
+  footer { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 20px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🌐 حاسبة الشبكات وتقسيم العناوين وأمن المنافذ (IPv4 & Ports)</h1>
+    <p>حساب تقسيمات IPv4 / CIDR والتمثيل الثنائي مع دليل دفاعي تفاعلي لتأمين منافذ الشبكة</p>
+  </div>
+  <span class="pill">Networking • Bitwise • Hardening</span>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button type="button" class="tab-btn active" onclick="switchTab('tab-subnet', this)">🧮 حاسبة IPv4 / CIDR</button>
+    <button type="button" class="tab-btn" onclick="switchTab('tab-ports', this)">🛡️ دليل أمن المنافذ (Port Security)</button>
+  </div>
+
+  <!-- 1. IPv4 Subnet Calculator -->
+  <div id="tab-subnet" class="card">
+    <h2>🧮 حاسبة تقسيم الشبكات (IPv4 / CIDR Subnet Calculator)</h2>
+    <div class="grid">
+      <div>
+        <label for="ipInput">عنوان IPv4:</label>
+        <input type="text" id="ipInput" value="192.168.1.10" dir="ltr" placeholder="192.168.1.10" />
+      </div>
+      <div>
+        <label for="cidrInput">قناع الشبكة (CIDR / Prefix):</label>
+        <select id="cidrInput" dir="ltr"></select>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-cyan" onclick="calculateSubnet()">⚡ حساب الشبكة</button>
+      <button type="button" class="btn btn-outline" onclick="loadPreset('192.168.0.1', 24)">192.168.0.1/24 (منزلي)</button>
+      <button type="button" class="btn btn-outline" onclick="loadPreset('10.0.15.42', 16)">10.0.15.42/16 (مؤسسي)</button>
+      <button type="button" class="btn btn-outline" onclick="loadPreset('172.16.4.9', 26)">172.16.4.9/26 (فرعي)</button>
+    </div>
+
+    <div id="ipError" class="err">❌ صيغة عنوان IPv4 غير صحيحة (مثال صحيح: 192.168.1.1).</div>
+
+    <div class="stat-grid">
+      <div class="stat-box"><div class="lbl">عنوان الشبكة (Network Address)</div><div id="resNetwork" class="val">—</div></div>
+      <div class="stat-box"><div class="lbl">عنوان البث (Broadcast Address)</div><div id="resBroadcast" class="val">—</div></div>
+      <div class="stat-box"><div class="lbl">أول جهاز متاح (First Host)</div><div id="resFirst" class="val">—</div></div>
+      <div class="stat-box"><div class="lbl">آخر جهاز متاح (Last Host)</div><div id="resLast" class="val">—</div></div>
+      <div class="stat-box"><div class="lbl">قناع الشبكة (Subnet Mask)</div><div id="resMask" class="val">—</div></div>
+      <div class="stat-box"><div class="lbl">القناع العكسي (Wildcard Mask)</div><div id="resWildcard" class="val">—</div></div>
+      <div class="stat-box"><div class="lbl">الأجهزة المتاحة (Usable Hosts)</div><div id="resHosts" class="val">—</div></div>
+      <div class="stat-box"><div class="lbl">الفئة والنطاق (Class & Scope)</div><div id="resScope" class="val">—</div></div>
+    </div>
+
+    <div class="binary-box" id="binaryOut"></div>
+  </div>
+
+  <!-- 2. Interactive Port Security Reference -->
+  <div id="tab-ports" class="card hidden">
+    <h2>🛡️ دليل أمن المنافذ وتحصين الشبكة (TCP/UDP Port Security)</h2>
+    <div class="grid">
+      <div>
+        <label for="portSearch">ابحث برقم المنفذ أو اسم الخدمة (مثال: 22 أو SSH أو RDP):</label>
+        <input type="text" id="portSearch" placeholder="ابحث هنا..." oninput="renderPorts()" />
+      </div>
+      <div>
+        <label for="riskFilter">تصفية حسب مستوى الخطورة:</label>
+        <select id="riskFilter" onchange="renderPorts()">
+          <option value="all">الكل</option>
+          <option value="high">خطر مرتفع (Critical)</option>
+          <option value="med">خطر متوسط (Medium)</option>
+          <option value="low">منخفض / مشفر (Low)</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>المنفذ</th>
+            <th>الخدمة</th>
+            <th>المستوى</th>
+            <th>توصية التأمين الدفاعي (Hardening)</th>
+          </tr>
+        </thead>
+        <tbody id="portsBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <footer>
+    Developed by <strong>Thabit Abdullah Yahya Salem Suwaid</strong> — Computer Networks & Cybersecurity Portfolio
+  </footer>
+</div>
+
+<script>
+  function switchTab(id, btn) {
+    document.querySelectorAll(".card").forEach(c => c.classList.add("hidden"));
+    document.getElementById(id).classList.remove("hidden");
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+  }
+
+  /* ===== 1. IPv4 Subnet Calculator ===== */
+  const cidrSelect = document.getElementById("cidrInput");
+  for (let i = 1; i <= 32; i++) {
+    const opt = document.createElement("option");
+    opt.value = i;
+    opt.textContent = `/${i}`;
+    if (i === 24) opt.selected = true;
+    cidrSelect.appendChild(opt);
+  }
+
+  function ipToInt(ip) {
+    const parts = ip.trim().split(".");
+    if (parts.length !== 4) return null;
+    let num = 0;
+    for (const p of parts) {
+      if (!/^\d+$/.test(p)) return null;
+      const n = Number(p);
+      if (n < 0 || n > 255) return null;
+      num = (num << 8) | n;
+    }
+    return num >>> 0;
+  }
+
+  function intToIp(num) {
+    return [(num >>> 24) & 255, (num >>> 16) & 255, (num >>> 8) & 255, num & 255].join(".");
+  }
+
+  function intToBin(num) {
+    return [(num >>> 24) & 255, (num >>> 16) & 255, (num >>> 8) & 255, num & 255]
+      .map(o => o.toString(2).padStart(8, "0")).join(".");
+  }
+
+  function getClassAndScope(ipInt) {
+    const first = (ipInt >>> 24) & 255;
+    const second = (ipInt >>> 16) & 255;
+    let cls = "Class E";
+    if (first <= 127) cls = "Class A";
+    else if (first <= 191) cls = "Class B";
+    else if (first <= 223) cls = "Class C";
+    else if (first <= 239) cls = "Class D (Multicast)";
+
+    let scope = "Public";
+    if (first === 10 || (first === 172 && second >= 16 && second <= 31) || (first === 192 && second === 168)) {
+      scope = "Private (RFC 1918)";
+    } else if (first === 127) scope = "Loopback";
+    else if (first === 169 && second === 254) scope = "Link-Local (APIPA)";
+
+    return `${cls} • ${scope}`;
+  }
+
+  function loadPreset(ip, cidr) {
+    document.getElementById("ipInput").value = ip;
+    document.getElementById("cidrInput").value = cidr;
+    calculateSubnet();
+  }
+
+  function calculateSubnet() {
+    const ipStr = document.getElementById("ipInput").value;
+    const cidr = Number(document.getElementById("cidrInput").value);
+    const errEl = document.getElementById("ipError");
+    const ipInt = ipToInt(ipStr);
+
+    if (ipInt === null) {
+      errEl.style.display = "block";
+      return;
+    }
+    errEl.style.display = "none";
+
+    const mask = cidr === 0 ? 0 : (0xffffffff << (32 - cidr)) >>> 0;
+    const wildcard = (~mask) >>> 0;
+    const network = (ipInt & mask) >>> 0;
+    const broadcast = (network | wildcard) >>> 0;
+
+    let firstHost = "N/A", lastHost = "N/A", usable = 0;
+    if (cidr === 32) {
+      firstHost = intToIp(network);
+      lastHost = intToIp(network);
+      usable = 1;
+    } else if (cidr === 31) {
+      firstHost = intToIp(network);
+      lastHost = intToIp(broadcast);
+      usable = 2;
+    } else {
+      firstHost = intToIp((network + 1) >>> 0);
+      lastHost = intToIp((broadcast - 1) >>> 0);
+      usable = Math.pow(2, 32 - cidr) - 2;
+    }
+
+    document.getElementById("resNetwork").textContent = `${intToIp(network)}/${cidr}`;
+    document.getElementById("resBroadcast").textContent = intToIp(broadcast);
+    document.getElementById("resFirst").textContent = firstHost;
+    document.getElementById("resLast").textContent = lastHost;
+    document.getElementById("resMask").textContent = intToIp(mask);
+    document.getElementById("resWildcard").textContent = intToIp(wildcard);
+    document.getElementById("resHosts").textContent = usable.toLocaleString();
+    document.getElementById("resScope").textContent = getClassAndScope(ipInt);
+
+    document.getElementById("binaryOut").innerHTML =
+      `<div><strong>IP Binary   :</strong> ${intToBin(ipInt)}</div>` +
+      `<div><strong>Subnet Mask :</strong> ${intToBin(mask)}</div>` +
+      `<div><strong>Network Bin :</strong> ${intToBin(network)}</div>` +
+      `<div><strong>Broadcast   :</strong> ${intToBin(broadcast)}</div>`;
+  }
+
+  /* ===== 2. Port Security Reference ===== */
+  const PORTS_DB = [
+    { port: "21 / TCP", service: "FTP", risk: "high", tip: "غير مشفر؛ استبدله بـ SFTP (المنفذ 22) أو FTPS وأغلقه على الإنترنت العام." },
+    { port: "22 / TCP", service: "SSH", risk: "med", tip: "عطّل تسجيل الدخول بكلمة المرور، استخدم مفاتيح SSH، وفعّل Fail2Ban." },
+    { port: "23 / TCP", service: "Telnet", risk: "high", tip: "ينقل كلمات المرور كنص واضح؛ يجب تعطيله فوراً واستخدام SSH." },
+    { port: "53 / UDP-TCP", service: "DNS", risk: "med", tip: "امنع الاستعلامات المتكررة المفتوحة (Open Resolver) واستخدم DNSSEC." },
+    { port: "80 / TCP", service: "HTTP", risk: "med", tip: "حوّل جميع الزيارات تلقائياً إلى HTTPS (المنفذ 443) وفعّل HSTS." },
+    { port: "443 / TCP", service: "HTTPS", risk: "low", tip: "استخدم TLS 1.2 / 1.3 مع شهادات موثوقة وعطّل التشفير القديم." },
+    { port: "445 / TCP", service: "SMB", risk: "high", tip: "هدف رئيسي لبرامج الفدية؛ احجبه تماماً من الإنترنت الخارجي وعطّل SMBv1." },
+    { port: "3306 / TCP", service: "MySQL", risk: "high", tip: "اجعله يستمع محلياً فقط (127.0.0.1) ولا تكشفه للإنترنت العام." },
+    { port: "3389 / TCP", service: "RDP", risk: "high", tip: "لا تفتحه للإنترنت مباشرة؛ استخدم VPN مع مصادقة ثنائية (MFA) و NLA." },
+    { port: "8080 / TCP", service: "HTTP-Alt", risk: "med", tip: "يُستخدم غالباً للوحات الإدارة؛ احمه خلف جدار ناري أو Reverse Proxy مشفر." }
+  ];
+
+  function renderPorts() {
+    const q = document.getElementById("portSearch").value.trim().toLowerCase();
+    const rf = document.getElementById("riskFilter").value;
+    const filtered = PORTS_DB.filter(p => {
+      const matchText = p.port.toLowerCase().includes(q) || p.service.toLowerCase().includes(q) || p.tip.toLowerCase().includes(q);
+      const matchRisk = rf === "all" || p.risk === rf;
+      return matchText && matchRisk;
+    });
+
+    const badgeMap = {
+      high: `<span class="badge risk-high">مرتفع 🚨</span>`,
+      med: `<span class="badge risk-med">متوسط ⚠️</span>`,
+      low: `<span class="badge risk-low">منخفض ✅</span>`
+    };
+
+    document.getElementById("portsBody").innerHTML = filtered.map(p =>
+      `<tr><td dir="ltr" style="text-align:left;font-family:monospace;font-weight:700;">${p.port}</td><td><strong>${p.service}</strong></td><td>${badgeMap[p.risk]}</td><td>${p.tip}</td></tr>`
+    ).join("") || `<tr><td colspan="4" style="text-align:center;color:var(--muted);">لا توجد نتائج مطابقة.</td></tr>`;
+  }
+
+  calculateSubnet();
+  renderPorts();
+</script>
+</body>
+</html>
